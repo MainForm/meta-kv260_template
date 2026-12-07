@@ -46,3 +46,26 @@ python do_unpack:prepend() {
         if os.path.isfile(path) or os.path.islink(path):
             os.unlink(path)
 }
+
+# Additional DTSI files to include after the generated PL nodes.
+KV260_PL_EXTRA_DTSI = "sdt_user.dtsi"
+
+# Fetch the files listed above.
+SRC_URI:append = "${@''.join(' file://' + name for name in (d.getVar('KV260_PL_EXTRA_DTSI') or '').split())}"
+
+# Include them in the build copy of pl.dtso.
+python do_configure:append() {
+    files = (d.getVar('KV260_PL_EXTRA_DTSI') or '').split()
+    if not files:
+        return
+
+    path = os.path.join(d.getVar('S'), 'pl.dtso')
+    with open(path, 'r') as f:
+        content = f.read()
+
+    with open(path, 'a') as f:
+        for name in dict.fromkeys(files):
+            include = '#include "%s"' % name
+            if include not in content:
+                f.write('\n' + include + '\n')
+}
