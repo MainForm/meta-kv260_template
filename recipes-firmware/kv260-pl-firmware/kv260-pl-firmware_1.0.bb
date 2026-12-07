@@ -35,3 +35,14 @@ SRC_URI = " \
 "
 
 DT_FILES = "pl.dtso"
+
+# S is WORKDIR in dfx_user_dts, so unpack does not clear old source files.
+# Remove previous bitstreams before unpacking the one selected by SRC_URI.
+python do_unpack:prepend() {
+    import glob
+    import os
+
+    for path in glob.glob(os.path.join(d.getVar('S'), '*.bit')):
+        if os.path.isfile(path) or os.path.islink(path):
+            os.unlink(path)
+}
